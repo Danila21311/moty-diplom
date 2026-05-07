@@ -34,7 +34,7 @@ export function Header() {
             href="/" 
             className="text-2xl font-serif font-semibold text-primary hover:text-pottery-sage transition-colors"
           >
-            Feia
+            Фея
           </Link>
 
           {/* Desktop Navigation */}

@@ -127,6 +127,9 @@ export type Database = {
           description: string | null
           includes: Json
           level: string | null
+          what_you_create: string | null
+          take_home: string | null
+          result_image: string | null
           created_at: string
           updated_at: string
         }
@@ -143,6 +146,9 @@ export type Database = {
           description?: string | null
           includes?: Json
           level?: string | null
+          what_you_create?: string | null
+          take_home?: string | null
+          result_image?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -159,10 +165,120 @@ export type Database = {
           description?: string | null
           includes?: Json
           level?: string | null
+          what_you_create?: string | null
+          take_home?: string | null
+          result_image?: string | null
           created_at?: string
           updated_at?: string
         }
         Relationships: []
+      }
+      workshop_bookings: {
+        Row: {
+          id: string
+          user_id: string
+          workshop_id: string
+          workshop_title: string
+          workshop_date: string
+          workshop_time: string
+          selected_format: string
+          level: string | null
+          price: number
+          payment_status: string
+          customer_name: string
+          customer_phone: string
+          customer_email: string
+          comment: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          workshop_id: string
+          workshop_title: string
+          workshop_date: string
+          workshop_time: string
+          selected_format: string
+          level?: string | null
+          price: number
+          payment_status?: string
+          customer_name: string
+          customer_phone: string
+          customer_email: string
+          comment?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          workshop_id?: string
+          workshop_title?: string
+          workshop_date?: string
+          workshop_time?: string
+          selected_format?: string
+          level?: string | null
+          price?: number
+          payment_status?: string
+          customer_name?: string
+          customer_phone?: string
+          customer_email?: string
+          comment?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workshop_bookings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workshop_bookings_workshop_id_fkey"
+            columns: ["workshop_id"]
+            isOneToOne: false
+            referencedRelation: "workshops"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      feedback_requests: {
+        Row: {
+          id: string
+          user_id: string | null
+          name: string
+          email: string
+          message: string
+          source: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string | null
+          name: string
+          email: string
+          message: string
+          source?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string | null
+          name?: string
+          email?: string
+          message?: string
+          source?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          }
+        ]
       }
       orders: {
         Row: {
@@ -174,6 +290,18 @@ export type Database = {
           customer_name: string
           customer_phone: string
           customer_email: string
+          customer_type: string
+          delivery_method: string
+          delivery_type: string
+          city: string
+          full_address: string | null
+          recipient_type: string
+          recipient_name: string | null
+          recipient_phone: string | null
+          legal_company_name: string | null
+          legal_inn: string | null
+          contact_method: string
+          payment_method: string
           comment: string | null
           created_at: string
           updated_at: string
@@ -187,6 +315,18 @@ export type Database = {
           customer_name: string
           customer_phone: string
           customer_email: string
+          customer_type?: string
+          delivery_method?: string
+          delivery_type?: string
+          city?: string
+          full_address?: string | null
+          recipient_type?: string
+          recipient_name?: string | null
+          recipient_phone?: string | null
+          legal_company_name?: string | null
+          legal_inn?: string | null
+          contact_method?: string
+          payment_method?: string
           comment?: string | null
           created_at?: string
           updated_at?: string
@@ -200,6 +340,18 @@ export type Database = {
           customer_name?: string
           customer_phone?: string
           customer_email?: string
+          customer_type?: string
+          delivery_method?: string
+          delivery_type?: string
+          city?: string
+          full_address?: string | null
+          recipient_type?: string
+          recipient_name?: string | null
+          recipient_phone?: string | null
+          legal_company_name?: string | null
+          legal_inn?: string | null
+          contact_method?: string
+          payment_method?: string
           comment?: string | null
           created_at?: string
           updated_at?: string

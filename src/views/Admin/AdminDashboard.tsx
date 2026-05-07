@@ -72,7 +72,7 @@ export default function AdminDashboard() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl md:text-3xl font-serif font-semibold text-foreground">Панель управления</h1>
-        <p className="text-muted-foreground mt-2">Добро пожаловать в административную панель Feia</p>
+        <p className="text-muted-foreground mt-2">Панель менеджера заказов и мастер-классов Feia</p>
       </div>
 
       {/* Stats Grid */}

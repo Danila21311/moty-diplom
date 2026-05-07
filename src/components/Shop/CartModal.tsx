@@ -119,7 +119,7 @@ export function CartModal() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
-                          className="w-7 h-7 p-0"
+                          className="w-7 h-7 p-0 rounded-full"
                         >
                           <Minus className="w-3 h-3" />
                         </Button>
@@ -128,7 +128,7 @@ export function CartModal() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
-                          className="w-7 h-7 p-0"
+                          className="w-7 h-7 p-0 rounded-full"
                         >
                           <Plus className="w-3 h-3" />
                         </Button>

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { api, Order, ApiError } from '@/lib/api';
+import { api, Order, WorkshopBooking, ApiError } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -39,6 +39,8 @@ export default function Profile() {
   const [isSaving, setIsSaving] = useState(false);
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
+  const [workshopBookings, setWorkshopBookings] = useState<WorkshopBooking[]>([]);
+  const [bookingsLoading, setBookingsLoading] = useState(true);
 
   useEffect(() => {
     if (user) {
@@ -53,6 +55,15 @@ export default function Profile() {
       .then(({ orders }) => setOrders(orders))
       .catch(() => setOrders([]))
       .finally(() => setOrdersLoading(false));
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    setBookingsLoading(true);
+    api.getMyWorkshopBookings()
+      .then(({ bookings }) => setWorkshopBookings(bookings))
+      .catch(() => setWorkshopBookings([]))
+      .finally(() => setBookingsLoading(false));
   }, [user]);
 
   useEffect(() => {
@@ -125,6 +136,39 @@ export default function Profile() {
               Выйти
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="mb-8">
+        <CardHeader className="flex flex-row items-center gap-3 pb-2">
+          <Package className="w-5 h-5 text-primary" />
+          <CardTitle className="text-lg">Мои мастер-классы</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {bookingsLoading ? (
+            <div className="flex justify-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            </div>
+          ) : workshopBookings.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Пока нет записей на мастер-классы</p>
+          ) : (
+            <div className="space-y-4">
+              {workshopBookings.map((booking, idx) => (
+                <div key={booking.id}>
+                  {idx > 0 && <Separator className="my-4" />}
+                  <p className="font-medium">{booking.workshopTitle}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {booking.workshopDate} · {booking.workshopTime} · {booking.selectedFormat}
+                  </p>
+                  <p className="text-sm mt-1">
+                    {booking.paymentStatus === 'pending_manager'
+                      ? `Ожидает подтверждения менеджером · ${booking.price.toLocaleString('ru-RU')} ₽`
+                      : `Оплачено: ${booking.price.toLocaleString('ru-RU')} ₽`}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
 

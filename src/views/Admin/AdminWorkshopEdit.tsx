@@ -6,13 +6,14 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { api, Workshop, ApiError } from '@/lib/api';
+import { uploadImage } from '@/lib/cloudinary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Plus, X } from 'lucide-react';
+import { ArrowLeft, Plus, X, Upload, Loader2 } from 'lucide-react';
 
 const workshopSchema = z.object({
   id: z.string().min(1, 'ID обязателен').regex(/^[a-z0-9-]+$/, 'Только строчные буквы, цифры и дефис'),
@@ -26,6 +27,9 @@ const workshopSchema = z.object({
   currentParticipants: z.coerce.number().min(0),
   description: z.string().optional(),
   level: z.string().optional(),
+  whatYouCreate: z.string().optional(),
+  takeHome: z.string().optional(),
+  resultImage: z.string().optional(),
   includes: z.array(z.object({ item: z.string() })),
 });
 
@@ -42,6 +46,7 @@ export default function AdminWorkshopEdit() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingResultImage, setIsUploadingResultImage] = useState(false);
 
   const {
     register,
@@ -49,6 +54,8 @@ export default function AdminWorkshopEdit() {
     control,
     reset,
     formState: { errors },
+    watch,
+    setValue,
   } = useForm<WorkshopFormData>({
     resolver: zodResolver(workshopSchema),
     defaultValues: {
@@ -63,6 +70,9 @@ export default function AdminWorkshopEdit() {
       currentParticipants: 0,
       description: '',
       level: 'Начинающий',
+      whatYouCreate: '',
+      takeHome: '',
+      resultImage: '',
       includes: [{ item: '' }],
     },
   });
@@ -81,6 +91,9 @@ export default function AdminWorkshopEdit() {
             ...workshop,
             description: workshop.description || '',
             level: workshop.level || '',
+            whatYouCreate: workshop.whatYouCreate || '',
+            takeHome: workshop.takeHome || '',
+            resultImage: workshop.resultImage || '',
             includes: workshop.includes.map(item => ({ item })),
           });
         })
@@ -128,6 +141,26 @@ export default function AdminWorkshopEdit() {
       });
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleResultImageUpload = async (file: File) => {
+    setIsUploadingResultImage(true);
+    try {
+      const result = await uploadImage(file, 'feia/workshops');
+      setValue('resultImage', result.secure_url, { shouldDirty: true });
+      toast({
+        title: 'Фото загружено',
+        description: 'Ссылка на изображение добавлена в поле',
+      });
+    } catch (error) {
+      toast({
+        title: 'Ошибка загрузки',
+        description: error instanceof Error ? error.message : 'Не удалось загрузить изображение',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsUploadingResultImage(false);
     }
   };
 
@@ -306,6 +339,73 @@ export default function AdminWorkshopEdit() {
               className="min-h-32"
               {...register('description')}
             />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Контент карточки</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="whatYouCreate">Что сделает человек</Label>
+              <Input
+                id="whatYouCreate"
+                placeholder="Например: слепит и задекорирует чайную пару"
+                {...register('whatYouCreate')}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="takeHome">Что заберёт домой</Label>
+              <Input
+                id="takeHome"
+                placeholder="Например: готовую кружку после обжига"
+                {...register('takeHome')}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="resultImage">Фото результата (URL)</Label>
+              <div className="flex gap-2 items-start">
+                <Input
+                  id="resultImage"
+                  placeholder="https://..."
+                  className="min-w-0"
+                  {...register('resultImage')}
+                />
+                <label className="cursor-pointer">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleResultImageUpload(file);
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="shrink-0"
+                    disabled={isUploadingResultImage}
+                    asChild
+                  >
+                    <span>
+                      {isUploadingResultImage
+                        ? <Loader2 className="w-4 h-4 animate-spin" />
+                        : <Upload className="w-4 h-4" />}
+                    </span>
+                  </Button>
+                </label>
+              </div>
+              {watch('resultImage') && (
+                <img
+                  src={watch('resultImage') as string}
+                  alt="Превью результата"
+                  className="h-24 w-24 object-cover border"
+                />
+              )}
+            </div>
           </CardContent>
         </Card>
 

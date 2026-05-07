@@ -8,13 +8,14 @@ import {
   LayoutDashboard, 
   Package, 
   Calendar, 
+  ClipboardList,
   LogOut, 
-  ArrowLeft,
-  Settings
+  ArrowLeft
 } from 'lucide-react';
 
 const navigation = [
   { name: 'Обзор', href: '/admin', icon: LayoutDashboard },
+  { name: 'Заявки', href: '/admin/orders', icon: ClipboardList },
   { name: 'Товары', href: '/admin/products', icon: Package },
   { name: 'Мастер-классы', href: '/admin/workshops', icon: Calendar },
 ];
@@ -38,7 +39,7 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
     <aside className="w-64 h-full bg-card border-r border-border flex flex-col">
       {/* Header */}
       <div className="p-6 border-b border-border">
-        <h1 className="text-xl font-serif font-semibold text-primary">Feia Admin</h1>
+        <h1 className="text-xl font-serif font-semibold text-primary">Фея панель управления</h1>
         <p className="text-sm text-muted-foreground mt-1 truncate">{user?.email}</p>
       </div>
 
